@@ -67,7 +67,6 @@ export default function FarmerExclusivePortal() {
   const [calcModalOpen, setCalcModalOpen] = useState(false);
   const [applyModalOpen, setApplyModalOpen] = useState(false);
   const [applyOfficeId, setApplyOfficeId] = useState<string | undefined>(undefined);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const [viewport, setViewport] = useState<MapViewport>({
     center: [75.8056, 30.9010],
@@ -85,28 +84,30 @@ export default function FarmerExclusivePortal() {
     setActivePopupType("office");
     setActivePopupId(office.id);
 
-    const midLng = (selectedFarmer.coords[0] + office.coords[0]) / 2;
-    const midLat = (selectedFarmer.coords[1] + office.coords[1]) / 2;
-    setViewport({
-      center: [midLng, midLat],
-      zoom: 11.5,
-      bearing: 15,
-      pitch: 45,
-    });
-
-    setActiveRouteLabel(`Calculating Dijkstra On-Road Shortest Path to ${office.name.split("-")[0].trim()}...`);
-
+    // Compute realistic road Dijkstra route
     try {
       const result = await getDijkstraOnRoadRoute(selectedFarmer.coords, office.coords);
       setActiveRouteCoords(result.coordinates);
-      setActiveRouteLabel(
-        `🛣️ On-Road Shortest Path (Dijkstra): ${selectedFarmer.name} ➔ ${office.name.split("-")[0].trim()} (${result.summary})`
-      );
+      setActiveRouteLabel(`🛣️ Route: ${selectedFarmer.name} ➔ ${office.name.split("-")[0].trim()} (${result.summary})`);
     } catch {
       setActiveRouteCoords([selectedFarmer.coords, office.coords]);
       setActiveRouteLabel(`Route: ${selectedFarmer.name} ➔ ${office.name}`);
     }
+
+    setViewport({
+      center: office.coords,
+      zoom: 11.5,
+      bearing: 15,
+      pitch: 45,
+    });
   };
+
+  const navCategories = [
+    { label: "Farmer", href: "/farmer", active: true },
+    { label: "Loan Officer", href: "/loan-officer" },
+    { label: "Researcher", href: "/researcher" },
+    { label: "Institute & NABARD", href: "/institute" },
+  ];
 
   const handleOpenApplyWithOffice = (officeId?: string) => {
     setApplyOfficeId(officeId);
@@ -116,9 +117,9 @@ export default function FarmerExclusivePortal() {
   if (!mounted) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background text-foreground">
-        <div className="flex items-center gap-3">
-          <Sprout className="h-6 w-6 animate-spin text-emerald-500" />
-          <span className="text-sm font-medium">Loading AgriVeda AI Farmer Workspace...</span>
+        <div className="flex flex-col items-center gap-3">
+          <div className="size-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
+          <p className="text-sm font-medium text-muted-foreground">Loading Farmer Portal...</p>
         </div>
       </div>
     );
@@ -126,7 +127,7 @@ export default function FarmerExclusivePortal() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground select-none">
-      {/* AgriVeda AI Farmer Header */}
+      {/* Header */}
       <header className="z-30 flex h-14 shrink-0 items-center justify-between border-b border-border bg-card/90 px-4 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
@@ -136,14 +137,31 @@ export default function FarmerExclusivePortal() {
             <div className="flex items-center gap-2">
               <h1 className="text-base font-black tracking-tight">AgriVeda AI</h1>
               <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
-                Farmer Credit & Bank Locator Portal
+                Farmer Credit & GPS Navigation Workspace
               </span>
             </div>
             <p className="text-[10px] text-muted-foreground hidden sm:block">
-              Exclusive Farmer Workspace • 4% KCC Interest Subvention & Turn-by-Turn Bank Routing
+              Exclusive Farmer Workspace • 7/12 Land Title Records, Subsidized KCC Schemes & Direct Bank Routing
             </p>
           </div>
         </div>
+
+        {/* Global Category Navigator */}
+        <nav className="hidden md:flex items-center gap-1 bg-muted/60 p-1 rounded-xl border border-border">
+          {navCategories.map((cat) => (
+            <a
+              key={cat.label}
+              href={cat.href}
+              className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
+                cat.active
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/80"
+              }`}
+            >
+              {cat.label}
+            </a>
+          ))}
+        </nav>
 
         {/* Action Controls */}
         <div className="flex items-center gap-2">
@@ -154,29 +172,13 @@ export default function FarmerExclusivePortal() {
           >
             {resolvedTheme === "dark" ? <Sun className="size-4 text-amber-400" /> : <Moon className="size-4 text-slate-700" />}
           </button>
-
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`flex size-9 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-              sidebarOpen
-                ? "bg-emerald-600 text-white border-emerald-600"
-                : "border-border bg-card text-muted-foreground hover:text-foreground"
-            }`}
-            title="Toggle Workspace Sidebar"
-          >
-            <SlidersHorizontal className="size-4" />
-          </button>
         </div>
       </header>
 
       {/* Main Workspace Layout */}
       <div className="relative flex flex-1 overflow-hidden">
         {/* Left Farmer Sidebar */}
-        <aside
-          className={`absolute left-0 top-0 bottom-0 z-20 w-84 sm:w-96 flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
+        <aside className="relative z-10 w-84 sm:w-96 flex flex-col shrink-0 border-r border-border bg-card/95 backdrop-blur-xl">
           <div className="p-3.5 border-b border-border bg-muted/20 flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Sprout className="size-3.5" /> My Farm & Loan Finder

@@ -159,29 +159,13 @@ export default function LoanOfficerExclusivePortal() {
           >
             {resolvedTheme === "dark" ? <Sun className="size-4 text-amber-400" /> : <Moon className="size-4 text-slate-700" />}
           </button>
-
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`flex size-9 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-              sidebarOpen
-                ? "bg-amber-600 text-white border-amber-600"
-                : "border-border bg-card text-muted-foreground hover:text-foreground"
-            }`}
-            title="Toggle Workspace Sidebar"
-          >
-            <SlidersHorizontal className="size-4" />
-          </button>
         </div>
       </header>
 
       {/* Main Workspace Layout */}
       <div className="relative flex flex-1 overflow-hidden">
         {/* Left Loan Officer Sidebar */}
-        <aside
-          className={`absolute left-0 top-0 bottom-0 z-20 w-84 sm:w-96 flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
+        <aside className="relative z-10 w-84 sm:w-96 flex flex-col shrink-0 border-r border-border bg-card/95 backdrop-blur-xl">
           <div className="p-3.5 border-b border-border bg-muted/20 flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
               <Building2 className="size-3.5" /> Credit Verification Queue

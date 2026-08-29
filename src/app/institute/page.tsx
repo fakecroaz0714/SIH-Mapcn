@@ -38,7 +38,6 @@ export default function InstituteExclusivePortal() {
 
   const [selectedOffice, setSelectedOffice] = useState<LoanOffice>(LOAN_OFFICES[0]);
   const [activePopupId, setActivePopupId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const [viewport, setViewport] = useState<MapViewport>({
     center: [78.9629, 21.5937],
@@ -53,19 +52,26 @@ export default function InstituteExclusivePortal() {
 
   const handleSelectStateDistrict = (district: string, state: string) => {
     const matchingOffice = LOAN_OFFICES.find(
-      (o) => o.state.toLowerCase() === state.toLowerCase()
+      (o) => o.district.toLowerCase() === district.toLowerCase() && o.state.toLowerCase() === state.toLowerCase()
     );
     if (matchingOffice) {
       setSelectedOffice(matchingOffice);
       setActivePopupId(matchingOffice.id);
       setViewport({
         center: matchingOffice.coords,
-        zoom: 9.5,
-        bearing: 10,
-        pitch: 35,
+        zoom: 11,
+        bearing: 0,
+        pitch: 20,
       });
     }
   };
+
+  const navCategories = [
+    { label: "Farmer", href: "/farmer" },
+    { label: "Loan Officer", href: "/loan-officer" },
+    { label: "Researcher", href: "/researcher" },
+    { label: "Institute & NABARD", href: "/institute", active: true },
+  ];
 
   if (!mounted) {
     return (
@@ -79,26 +85,41 @@ export default function InstituteExclusivePortal() {
   }
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground select-none">
-      {/* Header */}
+    <div className="flex h-screen w-screen flex-col bg-background font-sans antialiased overflow-hidden">
+      {/* Top Navbar */}
       <header className="z-30 flex h-14 shrink-0 items-center justify-between border-b border-border bg-card/90 px-4 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-            <Landmark className="size-5" />
+          <div className="flex size-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md">
+            <Building2 className="size-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-black tracking-tight">AgriVeda AI</h1>
-              <span className="rounded-md bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400 border border-blue-500/25">
-                NABARD & Banking Regulatory Directorate
-              </span>
-            </div>
-            <p className="text-[10px] text-muted-foreground hidden sm:block">
-              Exclusive Regulator Workspace • Priority Sector Lending Oversight, District Saturation & NPA Monitoring
+            <h1 className="text-sm font-black tracking-tight text-foreground">
+              NABARD & Institute Intelligence Hub
+            </h1>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              Agri-Credit Flow, Sector Allocation & Risk Heatmaps
             </p>
           </div>
         </div>
 
+        {/* Global Category Navigator */}
+        <nav className="hidden md:flex items-center gap-1 bg-muted/60 p-1 rounded-xl border border-border">
+          {navCategories.map((cat) => (
+            <a
+              key={cat.label}
+              href={cat.href}
+              className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
+                cat.active
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/80"
+              }`}
+            >
+              {cat.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Header Tools */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
@@ -107,29 +128,13 @@ export default function InstituteExclusivePortal() {
           >
             {resolvedTheme === "dark" ? <Sun className="size-4 text-amber-400" /> : <Moon className="size-4 text-slate-700" />}
           </button>
-
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`flex size-9 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-              sidebarOpen
-                ? "bg-blue-600 text-white border-blue-600"
-                : "border-border bg-card text-muted-foreground hover:text-foreground"
-            }`}
-            title="Toggle Workspace Sidebar"
-          >
-            <SlidersHorizontal className="size-4" />
-          </button>
         </div>
       </header>
 
       {/* Main Workspace Layout */}
       <div className="relative flex flex-1 overflow-hidden">
         {/* Left Institute Sidebar */}
-        <aside
-          className={`absolute left-0 top-0 bottom-0 z-20 w-84 sm:w-96 flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-transform duration-300 ease-in-out ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
+        <aside className="relative z-10 w-84 sm:w-96 flex flex-col shrink-0 border-r border-border bg-card/95 backdrop-blur-xl">
           <div className="p-3.5 border-b border-border bg-muted/20 flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
               <Landmark className="size-3.5" /> Priority Sector Macro Monitor
